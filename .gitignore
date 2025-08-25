@@ -1,15 +1,1 @@
-# Ignore all sources and caches
-*.qmd
-L1/
-L2/
-L3/
-_freeze/
-_quarto.yml
-index.qmd
 
-# Usual 
-.DS_Store
-.quarto/
-_site/
-*.ipynb
-__pycache__/
