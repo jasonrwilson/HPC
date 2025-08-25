@@ -1,0 +1,1278 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.7.31">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Lecture 1 — Digit Classification and Linux – CMDA 3634 - Toward High-Performance Computing</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-e1a5c8363afafaef2c763b6775fbf3ca.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-25d1f59e4cdacbef9b6532b1d1d47a9d.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN") {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+</head>
+
+<body class="floating nav-fixed quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../index.html">
+    <span class="navbar-title">CMDA 3634 - Toward High-Performance Computing</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Search"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../index.html"> 
+<span class="menu-text">Home</span></a>
+  </li>  
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-lectures" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Lectures</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-lectures">    
+        <li>
+    <a class="dropdown-item" href="../L1/lecture1.html">
+ <span class="dropdown-text">Lecture 1</span></a>
+  </li>  
+    </ul>
+  </li>
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Lecture 1 Outline</h2>
+   
+  <ul>
+  <li><a href="#getting-started-with-linux" id="toc-getting-started-with-linux" class="nav-link active" data-scroll-target="#getting-started-with-linux">Getting Started with Linux</a>
+  <ul class="collapse">
+  <li><a href="#step-1-clone-the-cmda-3634-course-materials" id="toc-step-1-clone-the-cmda-3634-course-materials" class="nav-link" data-scroll-target="#step-1-clone-the-cmda-3634-course-materials">Step 1 : Clone the CMDA 3634 Course Materials</a></li>
+  <li><a href="#step-2-preview-the-mnist-dataset" id="toc-step-2-preview-the-mnist-dataset" class="nav-link" data-scroll-target="#step-2-preview-the-mnist-dataset">Step 2 : Preview the MNIST Dataset</a></li>
+  <li><a href="#step-3-nearestneighbor-classification-python-c-cuda" id="toc-step-3-nearestneighbor-classification-python-c-cuda" class="nav-link" data-scroll-target="#step-3-nearestneighbor-classification-python-c-cuda">Step 3 : Nearest‑Neighbor Classification (Python, C, CUDA)</a></li>
+  </ul></li>
+  <li><a href="#linux-command-line-basics" id="toc-linux-command-line-basics" class="nav-link" data-scroll-target="#linux-command-line-basics">Linux Command Line Basics</a>
+  <ul class="collapse">
+  <li><a href="#clear-screen-clear" id="toc-clear-screen-clear" class="nav-link" data-scroll-target="#clear-screen-clear">Clear Screen: <code>clear</code></a></li>
+  <li><a href="#present-working-directory-pwd" id="toc-present-working-directory-pwd" class="nav-link" data-scroll-target="#present-working-directory-pwd">Present Working Directory: <code>pwd</code></a></li>
+  <li><a href="#list-contents-of-directory-ls" id="toc-list-contents-of-directory-ls" class="nav-link" data-scroll-target="#list-contents-of-directory-ls">List Contents of Directory: <code>ls</code></a></li>
+  <li><a href="#view-contents-of-a-text-file-cat" id="toc-view-contents-of-a-text-file-cat" class="nav-link" data-scroll-target="#view-contents-of-a-text-file-cat">View Contents of a Text File: <code>cat</code></a></li>
+  <li><a href="#tab-completion" id="toc-tab-completion" class="nav-link" data-scroll-target="#tab-completion">Tab Completion</a></li>
+  <li><a href="#command-history" id="toc-command-history" class="nav-link" data-scroll-target="#command-history">Command History</a></li>
+  <li><a href="#view-contents-of-a-large-text-file-using-less" id="toc-view-contents-of-a-large-text-file-using-less" class="nav-link" data-scroll-target="#view-contents-of-a-large-text-file-using-less">View Contents of a Large Text File Using <code>less</code></a></li>
+  <li><a href="#basic-file-editing-using-vim" id="toc-basic-file-editing-using-vim" class="nav-link" data-scroll-target="#basic-file-editing-using-vim">Basic File Editing Using <code>Vim</code></a></li>
+  <li><a href="#copying-files-cp" id="toc-copying-files-cp" class="nav-link" data-scroll-target="#copying-files-cp">Copying Files: <code>cp</code></a></li>
+  <li><a href="#creating-small-files-using-echo" id="toc-creating-small-files-using-echo" class="nav-link" data-scroll-target="#creating-small-files-using-echo">Creating Small Files Using <code>echo</code></a></li>
+  <li><a href="#moving-files-mv" id="toc-moving-files-mv" class="nav-link" data-scroll-target="#moving-files-mv">Moving Files: <code>mv</code></a></li>
+  <li><a href="#making-a-new-sub-directory-mkdir" id="toc-making-a-new-sub-directory-mkdir" class="nav-link" data-scroll-target="#making-a-new-sub-directory-mkdir">Making a New Sub-directory: <code>mkdir</code></a></li>
+  <li><a href="#changing-the-present-working-directory-cd" id="toc-changing-the-present-working-directory-cd" class="nav-link" data-scroll-target="#changing-the-present-working-directory-cd">Changing the Present Working Directory: <code>cd</code></a></li>
+  <li><a href="#making-a-backup-directory" id="toc-making-a-backup-directory" class="nav-link" data-scroll-target="#making-a-backup-directory">Making a Backup Directory</a></li>
+  <li><a href="#more-wildcards" id="toc-more-wildcards" class="nav-link" data-scroll-target="#more-wildcards">More Wildcards</a></li>
+  <li><a href="#removing-files-rm" id="toc-removing-files-rm" class="nav-link" data-scroll-target="#removing-files-rm">Removing Files: <code>rm</code></a></li>
+  <li><a href="#removing-an-empty-sub-directory-rmdir" id="toc-removing-an-empty-sub-directory-rmdir" class="nav-link" data-scroll-target="#removing-an-empty-sub-directory-rmdir">Removing an Empty Sub-directory: <code>rmdir</code></a></li>
+  </ul></li>
+  <li><a href="#linux-command-line-summary" id="toc-linux-command-line-summary" class="nav-link" data-scroll-target="#linux-command-line-summary">Linux Command Line Summary</a>
+  <ul class="collapse">
+  <li><a href="#navigation" id="toc-navigation" class="nav-link" data-scroll-target="#navigation">Navigation</a></li>
+  <li><a href="#working-with-files" id="toc-working-with-files" class="nav-link" data-scroll-target="#working-with-files">Working with Files</a></li>
+  <li><a href="#working-with-directories" id="toc-working-with-directories" class="nav-link" data-scroll-target="#working-with-directories">Working with Directories</a></li>
+  <li><a href="#useful-shortcuts-and-tools" id="toc-useful-shortcuts-and-tools" class="nav-link" data-scroll-target="#useful-shortcuts-and-tools">Useful Shortcuts and Tools</a></li>
+  </ul></li>
+  </ul>
+</nav>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Lecture 1 — Digit Classification and Linux</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="getting-started-with-linux" class="level2">
+<h2 class="anchored" data-anchor-id="getting-started-with-linux">Getting Started with Linux</h2>
+<p>We will start learning Linux by running and comparing nearest‑neighbor classification codes for MNIST digits written in: <strong>Python</strong>, <strong>C</strong>, and <strong>CUDA</strong>.</p>
+<p><strong>What is MNIST?</strong></p>
+<p>A classic dataset of <strong>handwritten digits</strong> (0–9).<br>
+- Training set: <strong>60,000</strong> grayscale images<br>
+- Test set: <strong>10,000</strong> grayscale images<br>
+- Each image is <strong>28×28</strong> pixels (stored as intensity values 0–255)</p>
+<p>We’ll use <strong>Linux shell commands</strong> in Google Colab to: clone the repo, inspect files, build/run programs, and generate figures.</p>
+<p><strong>What is the Command Line Interface (CLI)?</strong></p>
+<p>The <strong>CLI</strong> is how we interact with the computer by typing commands instead of clicking.<br>
+- In Colab, the CLI is a <strong>Linux shell</strong> (specifically <code>bash</code>).<br>
+- We’ll use it to <strong>navigate directories, build programs, and run code</strong>.<br>
+- Every box you see below is a Linux command you can type or copy-paste directly into a Google Colab terminal.</p>
+<p>We’ll use <strong>Git</strong> go download the MNIST files and the digit classification codes.</p>
+<p><strong>What Is Git?</strong></p>
+<p>Git is a <strong>version control system</strong>.<br>
+In this class we’ll use it in two ways:</p>
+<ul>
+<li><strong>Shared course repo</strong> (<code>cmda3634_materials</code>): I’ll use it to distribute starter code, examples, and datasets.<br>
+</li>
+<li><strong>Your private repo</strong> (<code>cmda3634</code>): You’ll set this up later to do your own work and submit assignments.</li>
+</ul>
+<p>Think of Git as the tool that keeps code <strong>organized and synchronized</strong> between your computer and the cloud.</p>
+<section id="step-1-clone-the-cmda-3634-course-materials" class="level3">
+<h3 class="anchored" data-anchor-id="step-1-clone-the-cmda-3634-course-materials">Step 1 : Clone the CMDA 3634 Course Materials</h3>
+<p>We access the CLI on Google Colab:</p>
+<ol type="1">
+<li>Open <a href="https://colab.research.google.com">Google Colab</a> in your browser and log in with your Google account.<br>
+</li>
+<li>Start a new <strong>Python notebook</strong> (File → New Notebook).<br>
+</li>
+<li>At the bottom of the Colab window, click the <strong>Terminal</strong> button to open a Linux shell.
+<ul>
+<li>You now have two panels: the notebook (for Python) and the terminal (for Linux).<br>
+</li>
+<li>Resize or arrange the windows so you can see both.</li>
+</ul></li>
+</ol>
+<p>In the terminal, type the following command to <strong>clone the course materials</strong>:</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> clone https://code.vt.edu/jasonwil/cmda3634_materials.git</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>To see what happened type:</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span> </span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>You should see the <code>cmda3634_materials</code> directory. Now let’s change into that directory using:</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> cmda3634_materials</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p><em>It is not necessary to type all of <code>cmda3634_materials</code>. Type just the first few letters and press the tab key.</em></p>
+<p>You should see some more directories. To look at the <strong>mnist</strong> dataset files do:</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span> mnist</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>The MNIST dataset files are stored in compressed format (ending in <code>.gz</code>).<br>
+We need to <strong>uncompress</strong> the data files before we can run the classifiers. To do this type:</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">gzip</span> <span class="at">-d</span> mnist/<span class="pp">*</span>gz</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>Now check again using:</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span> mnist</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>You should see the same files but <strong>without</strong> the <code>.gz</code> extension. These uncompressed binary files are what the Python, C, and CUDA codes will read.</p>
+</section>
+<section id="step-2-preview-the-mnist-dataset" class="level3">
+<h3 class="anchored" data-anchor-id="step-2-preview-the-mnist-dataset">Step 2 : Preview the MNIST Dataset</h3>
+<p>Now that the MNIST files are uncompressed, let’s <strong>look inside the dataset</strong> using two helper <strong>Python scripts</strong> that turn MNIST images into <code>.png</code> files that we can look at.</p>
+<p>These files are in the <code>L01</code> directory which we can change to using:</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> L01</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>To generate a random 8x8 grid of MNIST images to preview:</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> random.py 8 </span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p><em>The first argument gives the size of the grid. There is an optional second argument that allows you to choose the random seed.</em></p>
+<p>To see what happened type:</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span> </span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>You should now see a <code>random.png</code> image file.</p>
+<p>To <strong>browse the image file</strong>, use the Colab file browser:</p>
+<ol type="1">
+<li>On the left side of the Colab window, click the <strong>folder icon</strong> (📁).<br>
+</li>
+<li>Navigate into <code>cmda3634_materials/L01</code>.<br>
+</li>
+<li>Double Click on <code>random.png</code> to open it.</li>
+</ol>
+<p>You should see a grid of random handwritten digit images pulled from the MNIST training set.</p>
+<p>When you are finished looking at the image, close the image window to keep your Colab workspace tidy.</p>
+<p>We can also compare a <strong>test image</strong> to its <strong>nearest training image</strong>.</p>
+<p>MNIST mages are compared by computing the <strong>squared distance</strong> between their pixel vectors:</p>
+<p><span class="math display">\[
+\| \mathbf{u} - \mathbf{v} \|^2 = \sum_{i=1}^{784} (u_i - v_i)^2
+\]</span></p>
+<p>Here: - Each image is stored as a vector of length <strong>784</strong> (since 28 × 28 = 784 pixels).<br>
+- <span class="math inline">\(u_i\)</span> and <span class="math inline">\(v_i\)</span> are the pixel intensity values (0–255) of the two images.<br>
+- The nearest neighbor is the training image with the <strong>smallest squared distance</strong> to the test image.</p>
+<p>To find the nearest training image to test image 1 run:</p>
+<div class="sourceCode" id="cb10"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> match.py 1</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>This command generates an image file <code>match.png</code> that you can preview as before. What do you observe?</p>
+<p><strong>Exercise:</strong> Find the nearest training image to test image 1114. What do you observe?</p>
+<p><em>Tip: use the up arrow to recall and edit the previous <code>Linux</code> command.</em></p>
+</section>
+<section id="step-3-nearestneighbor-classification-python-c-cuda" class="level3">
+<h3 class="anchored" data-anchor-id="step-3-nearestneighbor-classification-python-c-cuda">Step 3 : Nearest‑Neighbor Classification (Python, C, CUDA)</h3>
+<p><strong>Simple Classification Idea.</strong> For a test image (u), find the <strong>training</strong> image (v) with the <strong>smallest squared distance</strong>: <span class="math display">\[\|u-v\|^2\]</span></p>
+<p>Predict the test image’s label as the label of that nearest training image.</p>
+<p><strong>Classification rate.</strong> If we classify (N) test images and get (C) correct,</p>
+<p><span class="math display">\[
+\text{classification rate}=\frac{C}{N}.
+\]</span></p>
+<p>Let’s start by running a <strong>small</strong> classification task (only the first 100 test images):</p>
+<div class="sourceCode" id="cb11"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> nearest.py 100</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p><strong>Exercise:</strong> What is the classification rate? How long does the Python script take to run? Estimate how long the Python script would take to classify all 10000 test images.</p>
+<p><strong>Exercise:</strong> The Python code runs quite slow! You can inspect the <code>nearest.py</code> code by double clicking on it in the file browser. What part of the code do you think is taking the most time?</p>
+<p><em>Loops implemented in native Python are particularly slow due to the fact that Python is interpreted (instead of compiled) and does substantial (and slow) runtime error checking.</em></p>
+<p>Next let’s try the nearest neighbor classifier written in the programming language <code>C</code>.</p>
+<p>Like <code>Java</code> code, C source code has to be first compiled before it can be run. To compile the <code>nearest.c</code> source code into the executable program <code>nearest</code> type:</p>
+<div class="sourceCode" id="cb12"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="fu">gcc</span> <span class="at">-O3</span> <span class="at">-march</span><span class="op">=</span>native <span class="at">-o</span> nearest nearest.c</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p><strong>Compiler Flags:</strong> <code>-O3</code> and <code>-march=native</code> enable compiler optimizations and <code>-o</code> sets the output program name.</p>
+<p>Verify that the program was created:</p>
+<div class="sourceCode" id="cb13"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span> </span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>To run the C program to do nearest neighbor classification on 100 test images type:</p>
+<div class="sourceCode" id="cb14"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="ex">./nearest</span> 100</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p><em>The <code>./</code> in front of nearest tells the shell to look in the <strong>current directory</strong> for the program. We will more about directories later.</em></p>
+<p>You should see that the C program runs much faster than the Python script and produces the same classification rate. Now try 1000 images:</p>
+<div class="sourceCode" id="cb15"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="ex">./nearest</span> 1000</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p><strong>Exercise:</strong> What is the classification rate? How long does the C Program take to run? Estimate how long the C program would take to classify all 10000 test images.</p>
+<p>Let’s compare Python and C runtimes for testing all 10000 images. It’s often easier to <strong>see</strong> performance differences with a figure.</p>
+<div id="a10a02e3" class="cell" data-execution_count="1">
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="lecture1_files/figure-html/cell-2-output-1.png" width="455" height="409" class="figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+<p><strong>Exercise:</strong> Ask an LLM (chatGPT, CoPilot, etc.) the following question: <em>Why is C so much faster than Python?</em></p>
+<p>We can use a GPU (graphics processing unit) to get even better performance. Code to run an an <strong>Nvidia</strong> GPU is written <strong>CUDA</strong>.</p>
+<p>Running CUDA in Colab requires <strong>changing the runtime to use a T4 GPU</strong>. Switching runtimes will cause all of the files from your previous session to disappear. <strong>Don’t worry</strong> we will re-clone the repo, etc.</p>
+<p>To switch to a T4 GPU runtime in Google Colab:</p>
+<ol type="1">
+<li>Colab menu: <strong>Runtime → Change runtime type</strong><br>
+</li>
+<li>Set <strong>Hardware accelerator</strong> to <strong>GPU</strong>, click <strong>Ok</strong> and <strong>Save</strong></li>
+</ol>
+<p>Verify that a T4 GPU is available by typing:</p>
+<div class="sourceCode" id="cb16"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="ex">nvidia-smi</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>Since our files have all been deleted we will have to repeat some earlier steps:</p>
+<div class="sourceCode" id="cb17"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> clone https://code.vt.edu/jasonwil/cmda3634_materials.git</span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> cmda3634_materials</span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a><span class="fu">gzip</span> <span class="at">-d</span> mnist/<span class="pp">*</span>gz</span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> L01</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>Like C code, CUDA code must be compiled to create an executable program. To compile CUDA code we use a special Nvidia compiler:</p>
+<div class="sourceCode" id="cb18"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="ex">nvcc</span> <span class="at">-O3</span> <span class="at">-arch</span><span class="op">=</span>sm_75 <span class="at">-o</span> gpu_nearest gpu_nearest.cu <span class="at">-lcublas</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p><em>The compile flag <code>-arch=sm_75</code> tells the compiler to generate code specifically for the <strong>Nvidia T4</strong> GPU that we will be running. The <code>-lcublas</code> flag allows us to use special software that dramatically accelerates large-scale matrix multiplication which is crucial for fast nearest neighbor search.</em></p>
+<p>Check to make sure the program <code>gpu_nearest</code> was created:</p>
+<div class="sourceCode" id="cb19"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span> </span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>We run GPU programs just like regular C programs. There are no command line arguments for <code>gpu_nearest</code>. The program will test <strong>all 10000 images</strong>.</p>
+<div class="sourceCode" id="cb20"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="ex">./gpu_nearest</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p><strong>Be sure to change your runtime back to CPU</strong></p>
+<p>GPUs are fast but a limited resource in free Colab.</p>
+<ol type="1">
+<li>Colab menu: <strong>Runtime → Change runtime type</strong></li>
+<li>Set <strong>Hardware accelerator</strong> to <strong>CPU</strong>, click <strong>Ok</strong> and <strong>Save</strong></li>
+</ol>
+<p>Verify there is no GPU:</p>
+<div class="sourceCode" id="cb21"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="ex">nvidia-smi</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>You should see <code>command not found</code>.</p>
+<p><strong>Exercise:</strong> Ask an LLM why GPUs are so fast for machine learning.</p>
+<p>Our C code runs sequentially (one step at a time) but the GPU code runs in parallel (many steps at a time). Here is a graphic illustrating the difference in runtime to test 10000 images.</p>
+<div id="de97a07c" class="cell" data-execution_count="2">
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="lecture1_files/figure-html/cell-3-output-1.png" width="541" height="409" class="figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>We can classify even faster using the more modern Nvidia V100 and Nvidia A100 GPUs on ARC (ARC stands for Advanced Research Cluster here at Virginia Tech).</p>
+<p>In fact, when using an A100 we can classify 10000 test images using <strong>one million training images</strong> in around a quarter of a second.</p>
+<pre><code>[jasonwil@tinkercliffs2]$ interact -A cmda3634_rjh -p dgx_normal_q -t 10 --gres=gpu:1
+[jasonwil@tc-dgx007]$ module load CUDA/11.8.0
+[jasonwil@tc-dgx007]$ nvcc -O3 -arch=sm_80 -o gpu_nearest gpu_nearest.cu -lcublas
+[jasonwil@tc-dgx007]$ ./gpu_nearest
+number of MNIST training images = 1000000
+number of MNIST test images = 10000
+elapsed time = 0.27 seconds
+number of classification errors = 235
+classificiation rate = 0.9765
+jasonwil@tc-dgx007]$</code></pre>
+<p>Note that the A100 was released in 2020. The Nvidia H100 is a GPU which was released in 2023 and offers nearly double the computation speed of the A100! The LLM <strong>Grok-1</strong> has <strong>314 billion</strong> parameters and was trained using over <strong>100,000 H100 GPUs</strong>!</p>
+</section>
+</section>
+<section id="linux-command-line-basics" class="level2">
+<h2 class="anchored" data-anchor-id="linux-command-line-basics">Linux Command Line Basics</h2>
+<p>In addition to working on Google Colab, we will use the Linux <strong>C</strong>ommand <strong>L</strong>ine <strong>I</strong>nterface (CLI) to access the computing power and file systems of the <code>matrix</code> server as well as the <code>ARC</code> (advanced research cluster) computers here at Virginia Tech. This is an important skill because <strong>most</strong> Linux CLIs work the same way, regardless of the system. Getting comfortable on the Linux CLI will help you work efficiently this semester on <code>matrix</code> and the <code>ARC</code> clusters. It will also prepare you to access instances on cloud computing services such as Amazon AWS, Microsoft Azure, and Paperspace.</p>
+<p>I encourage you to use the Internet to help understand parts where you get stuck. In particular, the first link below is to a video on YouTube by Joe Collins at EzeeLinux that gives a very thorough introduction to the Bash Linux Shell.</p>
+<ul>
+<li><a href="https://www.youtube.com/watch?v=oxuRxtrO2Ag">Beginner’s Guide to the Bash Terminal</a></li>
+<li><a href="http://linuxcommand.org/">Getting started with the Linux command line</a></li>
+<li><a href="https://tutorials.ubuntu.com/tutorial/command-line-for-beginners">Ubuntu’s CLI tutorial</a></li>
+</ul>
+<section id="clear-screen-clear" class="level3">
+<h3 class="anchored" data-anchor-id="clear-screen-clear">Clear Screen: <code>clear</code></h3>
+<p>Let’s start with the command to clear the screen.</p>
+<div class="sourceCode" id="cb23"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="fu">clear</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>This command does not erase previous commands from existence, it just clears the terminal screen. A keyboard shortcut for <code>clear</code> is <code>Ctrl + L</code>.</p>
+</section>
+<section id="present-working-directory-pwd" class="level3">
+<h3 class="anchored" data-anchor-id="present-working-directory-pwd">Present Working Directory: <code>pwd</code></h3>
+<p>The Linux OS file system consists of a hierarchical arrangement of directories (also called folders in other OS). The root directory is the lowest directory and is denoted by the forward slash character /</p>
+<p><em>All directories in the Linux file system have a path relative to /</em></p>
+<p>For example, we can find out which directory the shell has placed you in by default by typing</p>
+<div class="sourceCode" id="cb24"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="bu">pwd</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>On Google Colab, we start in the <code>/content</code> directory.</p>
+</section>
+<section id="list-contents-of-directory-ls" class="level3">
+<h3 class="anchored" data-anchor-id="list-contents-of-directory-ls">List Contents of Directory: <code>ls</code></h3>
+<p>Each directory in the file system may contain sub-directories and also possibly files. A file is a container for a collection of data. A simple example would be a file containing some text.</p>
+<p>We use the <code>ls</code> command to find the contents of a directory. For instance we can examine the contents of the current directory with</p>
+<div class="sourceCode" id="cb25"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>We see the sub-directory <code>sample_data</code>. There may also be hidden files. We can use the command-line-argument <code>-a</code> to show all contents of the current directory</p>
+<div class="sourceCode" id="cb26"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span> <span class="at">-a</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>To see what is in the <code>sample_data</code> sub-directory type:</p>
+<div class="sourceCode" id="cb27"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span> sample_data</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>The <code>-l</code> command-line-argument tells the <code>ls</code> command that you want information to be listed about the attributes of the contents of the directory. We can use both command-line-arguments by typing <code>ls -al</code>.</p>
+<p>To learn more about the root directory type:</p>
+<div class="sourceCode" id="cb28"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span> <span class="at">-l</span> /</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>Each file appears on a separate line and most lines start with the letter <code>d</code>. This indicates that those files are actually sub-directories.</p>
+<p>There are several optional command-line-arguments that we can pass to the <code>ls</code> command. You can use a search engine to find <code>man</code> (short for manual) pages for every Linux Terminal command (e.g.&nbsp;type <code>man ls</code> into <code>Google</code> search or an LLM.</p>
+<p>You can also use <code>command --help</code> to get information about a particular command.</p>
+<p>For example, to learn more about <code>ls</code> type:</p>
+<div class="sourceCode" id="cb29"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span> <span class="at">--help</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</section>
+<section id="view-contents-of-a-text-file-cat" class="level3">
+<h3 class="anchored" data-anchor-id="view-contents-of-a-text-file-cat">View Contents of a Text File: <code>cat</code></h3>
+<p>We can use the <code>cat</code> command to display the contents of a text file.</p>
+<p>For example, the text file <code>os-release</code> located in the <code>/etc</code> directory contains information about our Linux OS version. We can view the file using the command</p>
+<div class="sourceCode" id="cb30"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span> /etc/os-release</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</section>
+<section id="tab-completion" class="level3">
+<h3 class="anchored" data-anchor-id="tab-completion">Tab Completion</h3>
+<p>Type the partial command below, but <strong>press the Tab key before hitting Enter</strong>:</p>
+<div class="sourceCode" id="cb31"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span> /etc/os</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>What do you notice? This illustrates a powerful feature of the Linux shell called <strong>tab completion</strong>.</p>
+<p>Now try:</p>
+<div class="sourceCode" id="cb32"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span> /etc/o</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>Press Tab once. What do you notice? Now press Tab again. What happens?</p>
+</section>
+<section id="command-history" class="level3">
+<h3 class="anchored" data-anchor-id="command-history">Command History</h3>
+<p>To view your command history, type:</p>
+<div class="sourceCode" id="cb33"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a><span class="bu">history</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>Use the <strong>up arrow key</strong> to scroll through previous commands. Press Enter to rerun one, or edit it before running.</p>
+<p>To clear your command history:</p>
+<div class="sourceCode" id="cb34"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a><span class="bu">history</span> <span class="at">-c</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</section>
+<section id="view-contents-of-a-large-text-file-using-less" class="level3">
+<h3 class="anchored" data-anchor-id="view-contents-of-a-large-text-file-using-less">View Contents of a Large Text File Using <code>less</code></h3>
+<p>The <code>cat</code> command is great for small files, but for larger ones we use <code>less</code> (or <code>more</code>). Here’s an example:</p>
+<div class="sourceCode" id="cb35"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a><span class="fu">less</span> /proc/meminfo</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>Use the arrow keys to scroll, or press <code>f</code> or space to move forward and <code>b</code> to move back. Press <code>q</code> to quit.</p>
+<p>You can also use <code>less</code> to scroll through long command outputs:</p>
+<div class="sourceCode" id="cb36"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span> <span class="at">-l</span> /usr/bin <span class="kw">|</span> <span class="fu">less</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>The <code>|</code> character is called a <strong>pipe</strong> — it sends the output of one command (<code>ls</code>) into another (<code>less</code>).</p>
+<p>Inside <code>less</code>, press <code>h</code> for help (press <code>q</code> to quit help). Use help to learn how to: - Jump to the top or bottom of the file - Search for content - Find where <code>less</code> and <code>more</code> are located in <code>/usr/bin</code></p>
+<p>The help pages for commands can be too long to fit on a page. Using <code>less</code> can be helpful here:</p>
+<div class="sourceCode" id="cb37"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span> <span class="at">--help</span> <span class="kw">|</span> <span class="fu">less</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</section>
+<section id="basic-file-editing-using-vim" class="level3">
+<h3 class="anchored" data-anchor-id="basic-file-editing-using-vim">Basic File Editing Using <code>Vim</code></h3>
+<p>To open a new file with Vim:</p>
+<div class="sourceCode" id="cb38"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a><span class="ex">vim</span> foo.txt</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>Then: - Press <code>i</code> to enter <strong>insert mode</strong> and type a sentence or two. - Press <code>Esc</code>, then type <code>:wq</code> to <strong>save and quit</strong>.</p>
+<p>To confirm the file exists:</p>
+<div class="sourceCode" id="cb39"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span></span>
+<span id="cb39-2"><a href="#cb39-2" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span> foo.txt</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>Now let’s add another line <strong>at the end</strong> of <code>foo.txt</code>:</p>
+<div class="sourceCode" id="cb40"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a><span class="ex">vim</span> foo.txt</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>Instead of pressing <code>i</code>, just type <code>GA</code> (shift + g, then shift + a) to jump to the end and enter insert mode. Type your new text, press <code>Esc</code>, and type <code>:wq</code> to save and exit.</p>
+<p>Verify:</p>
+<div class="sourceCode" id="cb41"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb41-1"><a href="#cb41-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span> foo.txt</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>Explore more Vim features using online tutorials or cheat sheets.</p>
+</section>
+<section id="copying-files-cp" class="level3">
+<h3 class="anchored" data-anchor-id="copying-files-cp">Copying Files: <code>cp</code></h3>
+<p>To copy <code>foo.txt</code> to a new file:</p>
+<div class="sourceCode" id="cb42"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb42-1"><a href="#cb42-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cp</span> foo.txt foo2.txt</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>Confirm with:</p>
+<div class="sourceCode" id="cb43"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb43-1"><a href="#cb43-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span> <span class="at">-l</span></span>
+<span id="cb43-2"><a href="#cb43-2" aria-hidden="true" tabindex="-1"></a><span class="fu">diff</span> foo.txt foo2.txt</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>The <code>diff</code> command compares two files <strong>line by line</strong> and shows you any differences.<br>
+- If there is <strong>no output</strong>, the files are identical. - If there is output, it tells you which lines differ and how.</p>
+<p>View both files together:</p>
+<div class="sourceCode" id="cb44"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb44-1"><a href="#cb44-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span> foo.txt foo2.txt</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>Redirect that combined output to a new file:</p>
+<div class="sourceCode" id="cb45"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb45-1"><a href="#cb45-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span> foo.txt foo2.txt <span class="op">&gt;</span> bigfoo.txt</span>
+<span id="cb45-2"><a href="#cb45-2" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span> bigfoo.txt</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>Now try piping to another command:</p>
+<div class="sourceCode" id="cb46"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb46-1"><a href="#cb46-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span> bigfoo.txt <span class="kw">|</span> <span class="fu">wc</span> <span class="at">-l</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>What do you think <code>wc -l</code> does? Use <code>wc --help</code> to verify your guess.</p>
+</section>
+<section id="creating-small-files-using-echo" class="level3">
+<h3 class="anchored" data-anchor-id="creating-small-files-using-echo">Creating Small Files Using <code>echo</code></h3>
+<p>We can use <code>echo</code> to make small files:</p>
+<div class="sourceCode" id="cb47"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb47-1"><a href="#cb47-1" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> 3.4 5.6 <span class="at">-1.2</span> <span class="op">&gt;</span> foo3.txt</span>
+<span id="cb47-2"><a href="#cb47-2" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span> foo3.txt</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</section>
+<section id="moving-files-mv" class="level3">
+<h3 class="anchored" data-anchor-id="moving-files-mv">Moving Files: <code>mv</code></h3>
+<p>Rename <code>foo.txt</code> to <code>foo4.txt</code>:</p>
+<div class="sourceCode" id="cb48"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb48-1"><a href="#cb48-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mv</span> foo.txt foo4.txt</span>
+<span id="cb48-2"><a href="#cb48-2" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span></span>
+<span id="cb48-3"><a href="#cb48-3" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span> foo4.txt</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</section>
+<section id="making-a-new-sub-directory-mkdir" class="level3">
+<h3 class="anchored" data-anchor-id="making-a-new-sub-directory-mkdir">Making a New Sub-directory: <code>mkdir</code></h3>
+<p>To organize your files, create a directory:</p>
+<div class="sourceCode" id="cb49"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb49-1"><a href="#cb49-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> stuff</span>
+<span id="cb49-2"><a href="#cb49-2" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span></span>
+<span id="cb49-3"><a href="#cb49-3" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span> <span class="at">-l</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p><strong>Exercise:</strong> What are two ways to tell if a file is a directory?</p>
+<p>Now move <code>foo4.txt</code> into the new directory:</p>
+<div class="sourceCode" id="cb50"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb50-1"><a href="#cb50-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mv</span> foo4.txt stuff</span>
+<span id="cb50-2"><a href="#cb50-2" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span></span>
+<span id="cb50-3"><a href="#cb50-3" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span> stuff</span>
+<span id="cb50-4"><a href="#cb50-4" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span> stuff/foo4.txt</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>Move all <code>.txt</code> files at once using a wildcard:</p>
+<div class="sourceCode" id="cb51"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb51-1"><a href="#cb51-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mv</span> <span class="pp">*</span>.txt stuff</span>
+<span id="cb51-2"><a href="#cb51-2" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span></span>
+<span id="cb51-3"><a href="#cb51-3" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span> stuff</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</section>
+<section id="changing-the-present-working-directory-cd" class="level3">
+<h3 class="anchored" data-anchor-id="changing-the-present-working-directory-cd">Changing the Present Working Directory: <code>cd</code></h3>
+<p>Change into the <code>stuff</code> directory:</p>
+<div class="sourceCode" id="cb52"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb52-1"><a href="#cb52-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> stuff</span>
+<span id="cb52-2"><a href="#cb52-2" aria-hidden="true" tabindex="-1"></a><span class="bu">pwd</span></span>
+<span id="cb52-3"><a href="#cb52-3" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</section>
+<section id="making-a-backup-directory" class="level3">
+<h3 class="anchored" data-anchor-id="making-a-backup-directory">Making a Backup Directory</h3>
+<p>Now inside <code>stuff</code>, create a backup directory:</p>
+<div class="sourceCode" id="cb53"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb53-1"><a href="#cb53-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> backup</span>
+<span id="cb53-2"><a href="#cb53-2" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>Copy all non-directory files into backup:</p>
+<div class="sourceCode" id="cb54"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb54-1"><a href="#cb54-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cp</span> <span class="pp">*</span> backup</span>
+<span id="cb54-2"><a href="#cb54-2" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span> backup</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>Edit a file to simulate a mistake:</p>
+<div class="sourceCode" id="cb55"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb55-1"><a href="#cb55-1" aria-hidden="true" tabindex="-1"></a><span class="ex">vim</span> foo2.txt</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>In Vim, press <code>dd</code> to delete a line, then <code>:wq</code> to save and exit.</p>
+<p>Compare original and backup:</p>
+<div class="sourceCode" id="cb56"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb56-1"><a href="#cb56-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span> foo2.txt</span>
+<span id="cb56-2"><a href="#cb56-2" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span> backup/foo2.txt</span>
+<span id="cb56-3"><a href="#cb56-3" aria-hidden="true" tabindex="-1"></a><span class="fu">diff</span> foo2.txt backup/foo2.txt</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>Restore the original:</p>
+<div class="sourceCode" id="cb57"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb57-1"><a href="#cb57-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cp</span> backup/foo2.txt .</span>
+<span id="cb57-2"><a href="#cb57-2" aria-hidden="true" tabindex="-1"></a><span class="fu">diff</span> foo2.txt backup/foo2.txt</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>The single dot <code>.</code> represents the <strong>current working directory</strong>. So <code>cp backup/foo2.txt .</code> means: Copy <code>foo2.txt</code> from the <code>backup</code> directory into my current directory, keeping the same filename.</p>
+</section>
+<section id="more-wildcards" class="level3">
+<h3 class="anchored" data-anchor-id="more-wildcards">More Wildcards</h3>
+<p>Make a copy and a new directory:</p>
+<div class="sourceCode" id="cb58"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb58-1"><a href="#cb58-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cp</span> bigfoo.txt bigfoo2.txt</span>
+<span id="cb58-2"><a href="#cb58-2" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> big</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>Move into <code>big</code> and copy files startig with <code>big</code> from parent:</p>
+<div class="sourceCode" id="cb59"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb59-1"><a href="#cb59-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> big</span>
+<span id="cb59-2"><a href="#cb59-2" aria-hidden="true" tabindex="-1"></a><span class="fu">cp</span> ../big<span class="pp">*</span>.txt .</span>
+<span id="cb59-3"><a href="#cb59-3" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p><code>..</code> refers to the parent directory. <code>.</code> refers to the current directory. The wildcard <code>big*.txt</code> grabs both <code>bigfoo.txt</code> and <code>bigfoo2.txt</code>.</p>
+<p>List files in the <strong>parent</strong> directory:</p>
+<div class="sourceCode" id="cb60"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb60-1"><a href="#cb60-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span> ../</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>Now let’s copy any file that ends in <code>2.txt</code> from the <strong>parent directory</strong> to the <strong>current directory</strong>:</p>
+<div class="sourceCode" id="cb61"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb61-1"><a href="#cb61-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cp</span> ../<span class="pp">*</span>2.txt .</span>
+<span id="cb61-2"><a href="#cb61-2" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</section>
+<section id="removing-files-rm" class="level3">
+<h3 class="anchored" data-anchor-id="removing-files-rm">Removing Files: <code>rm</code></h3>
+<p>Remove the files just copied to your home directory:</p>
+<p>Return to <code>stuff</code> (the parent dirctory) and make test directories:</p>
+<div class="sourceCode" id="cb62"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb62-1"><a href="#cb62-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ../</span>
+<span id="cb62-2"><a href="#cb62-2" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> test1</span>
+<span id="cb62-3"><a href="#cb62-3" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> test2</span>
+<span id="cb62-4"><a href="#cb62-4" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> test3</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>Copy <code>.txt</code> files into them:</p>
+<div class="sourceCode" id="cb63"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb63-1"><a href="#cb63-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cp</span> <span class="pp">*</span>.txt test1</span>
+<span id="cb63-2"><a href="#cb63-2" aria-hidden="true" tabindex="-1"></a><span class="fu">cp</span> <span class="pp">*</span>.txt test2</span>
+<span id="cb63-3"><a href="#cb63-3" aria-hidden="true" tabindex="-1"></a><span class="fu">cp</span> <span class="pp">*</span>.txt test3</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p><strong>Note:</strong> These repetive commands are a great way to test your ability to <strong>redo</strong> a similar command in Linux.</p>
+<p>Try each of the following commands. After each <code>rm</code> guess which files will remain and verify your answers.</p>
+<div class="sourceCode" id="cb64"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb64-1"><a href="#cb64-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span> test1</span>
+<span id="cb64-2"><a href="#cb64-2" aria-hidden="true" tabindex="-1"></a><span class="fu">rm</span> test1/<span class="pp">*</span>foo2.txt</span>
+<span id="cb64-3"><a href="#cb64-3" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span> test1</span>
+<span id="cb64-4"><a href="#cb64-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb64-5"><a href="#cb64-5" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span> test2</span>
+<span id="cb64-6"><a href="#cb64-6" aria-hidden="true" tabindex="-1"></a><span class="fu">rm</span> test2/big<span class="pp">*</span></span>
+<span id="cb64-7"><a href="#cb64-7" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span> test2</span>
+<span id="cb64-8"><a href="#cb64-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb64-9"><a href="#cb64-9" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span> test3</span>
+<span id="cb64-10"><a href="#cb64-10" aria-hidden="true" tabindex="-1"></a><span class="fu">rm</span> test3/<span class="pp">*</span>foo<span class="pp">*</span></span>
+<span id="cb64-11"><a href="#cb64-11" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span> test3</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</section>
+<section id="removing-an-empty-sub-directory-rmdir" class="level3">
+<h3 class="anchored" data-anchor-id="removing-an-empty-sub-directory-rmdir">Removing an Empty Sub-directory: <code>rmdir</code></h3>
+<p>Try this:</p>
+<div class="sourceCode" id="cb65"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb65-1"><a href="#cb65-1" aria-hidden="true" tabindex="-1"></a><span class="fu">rm</span> test3</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>It should fail. Now use:</p>
+<div class="sourceCode" id="cb66"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb66-1"><a href="#cb66-1" aria-hidden="true" tabindex="-1"></a><span class="fu">rmdir</span> test3</span>
+<span id="cb66-2"><a href="#cb66-2" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>If a directory is <strong>not empty</strong>, <code>rmdir</code> will also fail:</p>
+<div class="sourceCode" id="cb67"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb67-1"><a href="#cb67-1" aria-hidden="true" tabindex="-1"></a><span class="fu">rmdir</span> test2</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>Before using <code>rmdir</code> on a directory that is not empty, remove its contents first:</p>
+<div class="sourceCode" id="cb68"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb68-1"><a href="#cb68-1" aria-hidden="true" tabindex="-1"></a><span class="fu">rm</span> test2/<span class="pp">*</span></span>
+<span id="cb68-2"><a href="#cb68-2" aria-hidden="true" tabindex="-1"></a><span class="fu">rmdir</span> test2</span>
+<span id="cb68-3"><a href="#cb68-3" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>For recursive removal:</p>
+<div class="sourceCode" id="cb69"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb69-1"><a href="#cb69-1" aria-hidden="true" tabindex="-1"></a><span class="fu">rm</span> <span class="at">-r</span> test1</span>
+<span id="cb69-2"><a href="#cb69-2" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<blockquote class="blockquote">
+<p><strong>Be careful:</strong> <code>rm -r</code> is dangerous — there’s no undo!<br>
+Back up your work regularly with <code>backup</code> directories and <code>Git</code>.</p>
+</blockquote>
+<p>To delete a directory interactively:</p>
+<div class="sourceCode" id="cb70"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb70-1"><a href="#cb70-1" aria-hidden="true" tabindex="-1"></a><span class="fu">rm</span> <span class="at">-ir</span> big</span>
+<span id="cb70-2"><a href="#cb70-2" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>To delete everything else we created in this lecture <strong>without</strong> using <code>rm -r</code>:</p>
+<div class="sourceCode" id="cb71"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb71-1"><a href="#cb71-1" aria-hidden="true" tabindex="-1"></a><span class="fu">rm</span> <span class="pp">*</span>.txt</span>
+<span id="cb71-2"><a href="#cb71-2" aria-hidden="true" tabindex="-1"></a><span class="fu">rm</span> backup/<span class="pp">*</span></span>
+<span id="cb71-3"><a href="#cb71-3" aria-hidden="true" tabindex="-1"></a><span class="fu">rmdir</span> backup</span>
+<span id="cb71-4"><a href="#cb71-4" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ..</span>
+<span id="cb71-5"><a href="#cb71-5" aria-hidden="true" tabindex="-1"></a><span class="fu">rmdir</span> stuff</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</section>
+</section>
+<section id="linux-command-line-summary" class="level2">
+<h2 class="anchored" data-anchor-id="linux-command-line-summary">Linux Command Line Summary</h2>
+<section id="navigation" class="level3">
+<h3 class="anchored" data-anchor-id="navigation">Navigation</h3>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 32%">
+<col style="width: 68%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Command</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>pwd</code></td>
+<td>Show present working directory</td>
+</tr>
+<tr class="even">
+<td><code>ls</code></td>
+<td>List files and directories</td>
+</tr>
+<tr class="odd">
+<td><code>ls -a</code></td>
+<td>Include hidden files</td>
+</tr>
+<tr class="even">
+<td><code>ls -l</code></td>
+<td>Long format (permissions, size, date)</td>
+</tr>
+<tr class="odd">
+<td><code>cd name/</code></td>
+<td>Change into sub-directory <code>name/</code></td>
+</tr>
+<tr class="even">
+<td><code>cd ..</code></td>
+<td>Move up to parent directory</td>
+</tr>
+<tr class="odd">
+<td><code>cd</code> or <code>cd ~</code></td>
+<td>Go to home directory (<code>/</code> in Colab; varies on others)</td>
+</tr>
+<tr class="even">
+<td><code>ls /path</code></td>
+<td>List contents of any directory</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="working-with-files" class="level3">
+<h3 class="anchored" data-anchor-id="working-with-files">Working with Files</h3>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 42%">
+<col style="width: 57%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Command</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>cat filename</code></td>
+<td>Print contents of a file</td>
+</tr>
+<tr class="even">
+<td><code>less filename</code></td>
+<td>View long file page-by-page (<code>q</code> to quit)</td>
+</tr>
+<tr class="odd">
+<td><code>echo "text" &gt; file.txt</code></td>
+<td>Write text to a new file</td>
+</tr>
+<tr class="even">
+<td><code>cp file1 file2</code></td>
+<td>Copy file1 to file2</td>
+</tr>
+<tr class="odd">
+<td><code>mv file1 file2</code></td>
+<td>Rename or move file</td>
+</tr>
+<tr class="even">
+<td><code>rm file</code></td>
+<td>Delete file</td>
+</tr>
+<tr class="odd">
+<td><code>rm *.txt</code></td>
+<td>Delete all <code>.txt</code> files in directory</td>
+</tr>
+<tr class="even">
+<td><code>diff file1 file2</code></td>
+<td>Show line-by-line differences</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="working-with-directories" class="level3">
+<h3 class="anchored" data-anchor-id="working-with-directories">Working with Directories</h3>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Command</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>mkdir name</code></td>
+<td>Create a new sub-directory <code>name/</code></td>
+</tr>
+<tr class="even">
+<td><code>rmdir name</code></td>
+<td>Remove an <strong>empty</strong> directory</td>
+</tr>
+<tr class="odd">
+<td><code>rm -r name/</code></td>
+<td>Recursively delete a directory and contents</td>
+</tr>
+<tr class="even">
+<td><code>cp * backup/</code></td>
+<td>Copy all files to <code>backup/</code> subdirectory</td>
+</tr>
+<tr class="odd">
+<td><code>cp ../*.txt .</code></td>
+<td>Copy all <code>.txt</code> files from parent directory</td>
+</tr>
+</tbody>
+</table>
+<blockquote class="blockquote">
+<p><strong>Reminder:</strong> <code>rm -r</code> is permanent. Use with caution!</p>
+</blockquote>
+</section>
+<section id="useful-shortcuts-and-tools" class="level3">
+<h3 class="anchored" data-anchor-id="useful-shortcuts-and-tools">Useful Shortcuts and Tools</h3>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 36%">
+<col style="width: 63%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Shortcut / Command</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>Tab</code></td>
+<td>Auto-complete filenames/paths</td>
+</tr>
+<tr class="even">
+<td><code>Up Arrow</code></td>
+<td>Recall previous command</td>
+</tr>
+<tr class="odd">
+<td><code>history</code></td>
+<td>Show previous commands</td>
+</tr>
+<tr class="even">
+<td><code>history -c</code></td>
+<td>Clear command history</td>
+</tr>
+<tr class="odd">
+<td><code>clear</code> or <code>Ctrl+L</code></td>
+<td>Clear the terminal screen</td>
+</tr>
+<tr class="even">
+<td><code>ls -l /usr/bin | less</code></td>
+<td>View many commands with scrolling</td>
+</tr>
+<tr class="odd">
+<td><code>command --help</code></td>
+<td>Show usage info for most commands</td>
+</tr>
+</tbody>
+</table>
+
+
+</section>
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+        const codeEl = trigger.previousElementSibling.cloneNode(true);
+        for (const childEl of codeEl.children) {
+          if (isCodeAnnotation(childEl)) {
+            childEl.remove();
+          }
+        }
+        return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/YOUR_GITHUB_USERNAME\.github\.io\/YOUR_REPO_NAME\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+            // target, if specified
+            link.setAttribute("target", "_blank");
+            if (link.getAttribute("rel") === null) {
+              link.setAttribute("rel", "noopener");
+            }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+      &nbsp;
+    </div>   
+    <div class="nav-footer-center">
+<p>© 2025 Jason R. Wilson</p>
+</div>
+    <div class="nav-footer-right">
+      &nbsp;
+    </div>
+  </div>
+</footer>
+
+
+
+
+</body></html>
